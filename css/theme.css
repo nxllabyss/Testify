@@ -1,0 +1,119 @@
+/* ============================================================
+   TESTIFY — THEME SYSTEM
+   Two themes: dark-purple (default) | dark-yellow
+   ============================================================ */
+
+:root {
+  --transition-theme: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ── Dark Purple Theme ────────────────────────────────────── */
+[data-theme="dark-purple"] {
+  --bg-base:       #0D0A1A;
+  --bg-surface:    #14102A;
+  --bg-card:       #1E1535;
+  --bg-card-hover: #261C44;
+  --bg-input:      #1A1430;
+  --bg-overlay:    rgba(13, 10, 26, 0.85);
+
+  --primary:       #7C3AED;
+  --primary-hover: #6D28D9;
+  --primary-light: #A78BFA;
+  --primary-glow:  rgba(124, 58, 237, 0.35);
+  --accent:        #A78BFA;
+  --accent-dim:    rgba(167, 139, 250, 0.15);
+
+  --success:       #10B981;
+  --success-bg:    rgba(16, 185, 129, 0.15);
+  --danger:        #EF4444;
+  --danger-bg:     rgba(239, 68, 68, 0.15);
+  --warning:       #F59E0B;
+  --warning-bg:    rgba(245, 158, 11, 0.15);
+  --info:          #3B82F6;
+
+  --text-primary:  #F0EEFF;
+  --text-secondary:#A89FCC;
+  --text-muted:    #6B5F8A;
+  --text-inverse:  #0D0A1A;
+
+  --border:        rgba(124, 58, 237, 0.2);
+  --border-strong: rgba(124, 58, 237, 0.45);
+  --border-subtle: rgba(255,255,255,0.06);
+
+  --shadow-sm:     0 2px 8px rgba(0,0,0,0.4);
+  --shadow-md:     0 4px 24px rgba(0,0,0,0.5);
+  --shadow-lg:     0 8px 48px rgba(0,0,0,0.6);
+  --shadow-glow:   0 0 32px rgba(124, 58, 237, 0.3);
+
+  --gradient-hero: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%);
+  --gradient-card: linear-gradient(145deg, #1E1535 0%, #14102A 100%);
+  --gradient-btn:  linear-gradient(135deg, #7C3AED, #6D28D9);
+
+  --orb-1: radial-gradient(ellipse, rgba(124,58,237,0.25) 0%, transparent 70%);
+  --orb-2: radial-gradient(ellipse, rgba(167,139,250,0.12) 0%, transparent 70%);
+
+  --scrollbar-thumb: #3D2D6A;
+  --scrollbar-track: #14102A;
+
+  --ring-color: #7C3AED;
+}
+
+/* ── Dark Yellow Theme ────────────────────────────────────── */
+[data-theme="dark-yellow"] {
+  --bg-base:       #0A0800;
+  --bg-surface:    #120F00;
+  --bg-card:       #1C1700;
+  --bg-card-hover: #251F00;
+  --bg-input:      #181300;
+  --bg-overlay:    rgba(10, 8, 0, 0.85);
+
+  --primary:       #D97706;
+  --primary-hover: #B45309;
+  --primary-light: #FCD34D;
+  --primary-glow:  rgba(217, 119, 6, 0.35);
+  --accent:        #FCD34D;
+  --accent-dim:    rgba(252, 211, 77, 0.12);
+
+  --success:       #10B981;
+  --success-bg:    rgba(16, 185, 129, 0.15);
+  --danger:        #EF4444;
+  --danger-bg:     rgba(239, 68, 68, 0.15);
+  --warning:       #F59E0B;
+  --warning-bg:    rgba(245, 158, 11, 0.15);
+  --info:          #3B82F6;
+
+  --text-primary:  #FFF9E6;
+  --text-secondary:#C9A84C;
+  --text-muted:    #6B5A1A;
+  --text-inverse:  #0A0800;
+
+  --border:        rgba(217, 119, 6, 0.2);
+  --border-strong: rgba(217, 119, 6, 0.45);
+  --border-subtle: rgba(255,255,255,0.06);
+
+  --shadow-sm:     0 2px 8px rgba(0,0,0,0.4);
+  --shadow-md:     0 4px 24px rgba(0,0,0,0.5);
+  --shadow-lg:     0 8px 48px rgba(0,0,0,0.6);
+  --shadow-glow:   0 0 32px rgba(217, 119, 6, 0.3);
+
+  --gradient-hero: linear-gradient(135deg, #D97706 0%, #FCD34D 100%);
+  --gradient-card: linear-gradient(145deg, #1C1700 0%, #120F00 100%);
+  --gradient-btn:  linear-gradient(135deg, #D97706, #B45309);
+
+  --orb-1: radial-gradient(ellipse, rgba(217,119,6,0.22) 0%, transparent 70%);
+  --orb-2: radial-gradient(ellipse, rgba(252,211,77,0.10) 0%, transparent 70%);
+
+  --scrollbar-thumb: #3D2E00;
+  --scrollbar-track: #120F00;
+
+  --ring-color: #D97706;
+}
+
+/* ── Scrollbar Styling ─────────────────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+*::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }

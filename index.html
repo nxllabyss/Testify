@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark-purple" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testify — Intelligent Testing Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+  <!-- App Shell -->
+  <div id="app">
+    <!-- Header -->
+    <header id="app-header" class="app-header hidden">
+      <div class="header-inner">
+        <div class="header-logo" data-nav="home">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">Testify</span>
+        </div>
+        <nav class="header-nav" id="header-nav">
+          <button class="nav-btn active" data-nav="home" data-i18n="nav.home">Home</button>
+          <button class="nav-btn" data-nav="upload" data-i18n="nav.upload">Upload</button>
+          <button class="nav-btn" data-nav="settings" data-i18n="nav.settings">Settings</button>
+          <button class="nav-btn" data-nav="about" data-i18n="nav.about">About</button>
+        </nav>
+        <div class="header-controls">
+          <div class="lang-picker" id="lang-picker">
+            <button class="lang-btn active" data-lang="en">🇬🇧 EN</button>
+            <button class="lang-btn" data-lang="ru">🇷🇺 RU</button>
+            <button class="lang-btn" data-lang="uz">🇺🇿 UZ</button>
+          </div>
+          <div class="theme-picker" id="theme-picker">
+            <button class="theme-btn active" data-theme="dark-purple" title="Dark Purple">🟣</button>
+            <button class="theme-btn" data-theme="dark-yellow" title="Dark Yellow">🟡</button>
+          </div>
+          <button class="icon-btn" id="fullscreen-btn" title="Fullscreen">⛶</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Pages Container -->
+    <main id="pages" class="pages">
+
+      <!-- HOME PAGE -->
+      <div id="page-home" class="page active">
+        <div class="home-bg-grid"></div>
+        <div class="home-orb home-orb-1"></div>
+        <div class="home-orb home-orb-2"></div>
+        <div class="home-content">
+          <div class="home-badge" data-i18n="home.badge">AI-Powered Testing Platform</div>
+          <h1 class="home-title">
+            <span data-i18n="home.title1">Turn Any File Into</span><br/>
+            <span class="home-title-accent" data-i18n="home.title2">An Interactive Test</span>
+          </h1>
+          <p class="home-desc" data-i18n="home.desc">
+            Upload DOCX, PDF, or TXT files — Testify automatically parses, validates, and transforms your content into a professional quiz experience.
+          </p>
+          <div class="home-formats">
+            <div class="format-chip">
+              <span class="format-icon">📄</span>
+              <span>DOCX</span>
+            </div>
+            <div class="format-chip">
+              <span class="format-icon">📕</span>
+              <span>PDF</span>
+            </div>
+            <div class="format-chip">
+              <span class="format-icon">📝</span>
+              <span>TXT</span>
+            </div>
+          </div>
+          <div class="home-actions">
+            <button class="btn btn-primary btn-lg" data-nav="upload" data-i18n="home.cta">
+              <span>Get Started</span>
+              <span class="btn-arrow">→</span>
+            </button>
+            <button class="btn btn-ghost btn-lg" data-nav="about" data-i18n="home.learnMore">Learn More</button>
+          </div>
+          <div class="home-stats">
+            <div class="stat-item">
+              <span class="stat-num">1000+</span>
+              <span class="stat-label" data-i18n="home.stat1">Questions Supported</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-num">3</span>
+              <span class="stat-label" data-i18n="home.stat2">Languages</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-num">100%</span>
+              <span class="stat-label" data-i18n="home.stat3">Offline Ready</span>
+            </div>
+          </div>
+        </div>
+        <div class="home-header-btns">
+          <button class="btn btn-ghost btn-sm" data-nav="settings" data-i18n="nav.settings">Settings</button>
+          <button class="btn btn-ghost btn-sm" data-nav="about" data-i18n="nav.about">About</button>
+        </div>
+      </div>
+
+      <!-- UPLOAD PAGE -->
+      <div id="page-upload" class="page">
+        <div class="page-header">
+          <button class="back-btn" data-nav="home">← <span data-i18n="nav.back">Back</span></button>
+          <h2 class="page-title" data-i18n="upload.title">Upload Test File</h2>
+        </div>
+        <div class="upload-container">
+          <div class="upload-zone" id="upload-zone">
+            <div class="upload-icon-wrap">
+              <div class="upload-icon">📂</div>
+              <div class="upload-rings">
+                <div class="upload-ring"></div>
+                <div class="upload-ring"></div>
+                <div class="upload-ring"></div>
+              </div>
+            </div>
+            <h3 class="upload-heading" data-i18n="upload.heading">Drop your file here</h3>
+            <p class="upload-sub" data-i18n="upload.sub">or click to browse</p>
+            <div class="upload-accept">DOCX · PDF · TXT</div>
+            <input type="file" id="file-input" accept=".docx,.pdf,.txt" class="file-input-hidden" />
+          </div>
+          <div class="upload-progress-wrap hidden" id="upload-progress-wrap">
+            <div class="parse-stages" id="parse-stages">
+              <div class="parse-stage" id="stage-read">
+                <span class="stage-icon">📖</span>
+                <span class="stage-label" data-i18n="parse.reading">Reading file...</span>
+                <span class="stage-status">⏳</span>
+              </div>
+              <div class="parse-stage" id="stage-parse">
+                <span class="stage-icon">🔍</span>
+                <span class="stage-label" data-i18n="parse.parsing">Detecting questions...</span>
+                <span class="stage-status">⏳</span>
+              </div>
+              <div class="parse-stage" id="stage-validate">
+                <span class="stage-icon">✅</span>
+                <span class="stage-label" data-i18n="parse.validating">Validating structure...</span>
+                <span class="stage-status">⏳</span>
+              </div>
+              <div class="parse-stage" id="stage-clean">
+                <span class="stage-icon">🧹</span>
+                <span class="stage-label" data-i18n="parse.cleaning">Cleaning data...</span>
+                <span class="stage-status">⏳</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="upload-tips">
+          <div class="tip-card">
+            <span class="tip-icon">💡</span>
+            <span data-i18n="upload.tip1">Questions must have A) B) C) D) options</span>
+          </div>
+          <div class="tip-card">
+            <span class="tip-icon">✅</span>
+            <span data-i18n="upload.tip2">Mark correct answers with ✅ after the option</span>
+          </div>
+          <div class="tip-card">
+            <span class="tip-icon">🔤</span>
+            <span data-i18n="upload.tip3">Supports UTF-8: Uzbek, Russian, English</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VALIDATION PAGE -->
+      <div id="page-validation" class="page">
+        <div class="page-header">
+          <button class="back-btn" data-nav="upload">← <span data-i18n="nav.back">Back</span></button>
+          <h2 class="page-title" data-i18n="validation.title">Validation Report</h2>
+        </div>
+        <div id="validation-content" class="validation-content">
+          <!-- Populated by JS -->
+        </div>
+        <div class="validation-actions hidden" id="validation-actions">
+          <button class="btn btn-primary" id="btn-proceed-config" data-i18n="validation.proceed">Configure Test →</button>
+          <button class="btn btn-ghost" data-nav="upload" data-i18n="validation.reupload">Upload New File</button>
+        </div>
+      </div>
+
+      <!-- TEST CONFIG PAGE -->
+      <div id="page-config" class="page">
+        <div class="page-header">
+          <button class="back-btn" data-nav="validation">← <span data-i18n="nav.back">Back</span></button>
+          <h2 class="page-title" data-i18n="config.title">Test Configuration</h2>
+        </div>
+        <div class="config-container">
+          <div class="config-card">
+            <div class="config-icon">🗂️</div>
+            <h3 data-i18n="config.sections">Number of Sections</h3>
+            <p class="config-desc" data-i18n="config.sectionsDesc">Split the test into separate sections</p>
+            <div class="config-control">
+              <button class="count-btn" id="sections-dec">−</button>
+              <div class="count-display">
+                <span id="sections-value">1</span>
+                <span class="count-label" data-i18n="config.sections">sections</span>
+              </div>
+              <button class="count-btn" id="sections-inc">+</button>
+            </div>
+            <div class="sections-preview" id="sections-preview">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div class="config-card">
+            <div class="config-icon">🔀</div>
+            <h3 data-i18n="config.randomize">Randomization</h3>
+            <p class="config-desc" data-i18n="config.randomizeDesc">Shuffle questions and answers for each attempt</p>
+            <div class="toggle-row">
+              <label class="toggle-label" data-i18n="config.shuffleQ">Shuffle Questions</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="toggle-shuffle-q" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle-label" data-i18n="config.shuffleA">Shuffle Answers</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="toggle-shuffle-a" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="config-card">
+            <div class="config-icon">⏱️</div>
+            <h3 data-i18n="config.timer">Timer</h3>
+            <p class="config-desc" data-i18n="config.timerDesc">Set a countdown timer per section</p>
+            <div class="toggle-row">
+              <label class="toggle-label" data-i18n="config.enableTimer">Enable Timer</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="toggle-timer" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="timer-input-row hidden" id="timer-input-row">
+              <input type="number" id="timer-minutes" class="num-input" value="30" min="1" max="180" />
+              <span data-i18n="config.minutes">minutes per section</span>
+            </div>
+          </div>
+        </div>
+        <div class="config-actions">
+          <button class="btn btn-primary btn-lg" id="btn-start-test" data-i18n="config.start">Start Test →</button>
+        </div>
+      </div>
+
+      <!-- SECTION SELECT PAGE -->
+      <div id="page-sections" class="page">
+        <div class="page-header">
+          <button class="back-btn" data-nav="config">← <span data-i18n="nav.back">Back</span></button>
+          <h2 class="page-title" data-i18n="sections.title">Select Section</h2>
+        </div>
+        <div class="sections-grid" id="sections-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- QUIZ PAGE -->
+      <div id="page-quiz" class="page">
+        <!-- Quiz Header -->
+        <div class="quiz-header">
+          <div class="quiz-header-left">
+            <button class="icon-btn" id="quiz-pause-btn" title="Pause">⏸</button>
+            <div class="quiz-section-name" id="quiz-section-name">Section 1</div>
+          </div>
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress-bar">
+              <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+            </div>
+            <span class="quiz-progress-label" id="quiz-progress-label">0 / 0</span>
+          </div>
+          <div class="quiz-header-right">
+            <div class="quiz-score-badge">
+              <span data-i18n="quiz.score">Score:</span>
+              <span id="quiz-score">0</span>
+            </div>
+            <div class="quiz-timer hidden" id="quiz-timer">
+              <span class="timer-icon">⏱</span>
+              <span id="timer-display">30:00</span>
+            </div>
+            <button class="icon-btn" id="quiz-nav-toggle" title="Question Navigator">☰</button>
+          </div>
+        </div>
+        <!-- Question Navigator Panel -->
+        <div class="question-nav-panel hidden" id="question-nav-panel">
+          <div class="nav-panel-header">
+            <span data-i18n="quiz.navigator">Navigator</span>
+            <button class="icon-btn" id="close-nav-panel">✕</button>
+          </div>
+          <div class="nav-panel-grid" id="nav-panel-grid"></div>
+          <div class="nav-legend">
+            <span class="legend-dot answered"></span><span data-i18n="quiz.answered">Answered</span>
+            <span class="legend-dot current"></span><span data-i18n="quiz.current">Current</span>
+            <span class="legend-dot bookmarked"></span><span data-i18n="quiz.bookmarked">Bookmarked</span>
+          </div>
+        </div>
+        <!-- Quiz Body -->
+        <div class="quiz-body">
+          <div class="question-card" id="question-card">
+            <div class="question-meta">
+              <span class="q-number" id="q-number">Q1</span>
+              <button class="bookmark-btn" id="bookmark-btn" title="Bookmark">🔖</button>
+            </div>
+            <div class="question-search-wrap">
+              <input type="text" class="question-search" id="question-search" placeholder="🔍 Search questions..." data-i18n-placeholder="quiz.search" />
+            </div>
+            <div class="question-text" id="question-text"></div>
+            <div class="answers-grid" id="answers-grid">
+              <!-- Populated by JS -->
+            </div>
+            <div class="answer-feedback hidden" id="answer-feedback">
+              <span class="feedback-icon" id="feedback-icon"></span>
+              <span class="feedback-text" id="feedback-text"></span>
+            </div>
+          </div>
+        </div>
+        <!-- Quiz Footer -->
+        <div class="quiz-footer">
+          <button class="btn btn-ghost" id="btn-prev-q" data-i18n="quiz.prev">← Previous</button>
+          <div class="quiz-footer-center">
+            <span class="q-counter" id="q-counter">1 of 50</span>
+          </div>
+          <button class="btn btn-primary" id="btn-next-q" data-i18n="quiz.next">Next →</button>
+        </div>
+        <!-- Search Results Overlay -->
+        <div class="search-overlay hidden" id="search-overlay">
+          <div class="search-results" id="search-results"></div>
+        </div>
+      </div>
+
+      <!-- RESULTS PAGE -->
+      <div id="page-results" class="page">
+        <div class="results-header">
+          <h2 data-i18n="results.title">Test Results</h2>
+          <div class="results-section-name" id="results-section-name"></div>
+        </div>
+        <div class="results-hero">
+          <div class="results-ring-wrap">
+            <svg class="results-ring" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="54" class="ring-bg" />
+              <circle cx="60" cy="60" r="54" class="ring-fill" id="ring-fill" />
+            </svg>
+            <div class="results-pct" id="results-pct">0%</div>
+          </div>
+          <div class="results-rating" id="results-rating">—</div>
+        </div>
+        <div class="results-stats-grid">
+          <div class="results-stat">
+            <span class="rs-value" id="rs-total">0</span>
+            <span class="rs-label" data-i18n="results.total">Total</span>
+          </div>
+          <div class="results-stat correct">
+            <span class="rs-value" id="rs-correct">0</span>
+            <span class="rs-label" data-i18n="results.correct">Correct</span>
+          </div>
+          <div class="results-stat wrong">
+            <span class="rs-value" id="rs-wrong">0</span>
+            <span class="rs-label" data-i18n="results.incorrect">Incorrect</span>
+          </div>
+          <div class="results-stat">
+            <span class="rs-value" id="rs-time">0:00</span>
+            <span class="rs-label" data-i18n="results.time">Time</span>
+          </div>
+        </div>
+        <div class="results-chart-wrap">
+          <canvas id="results-chart" width="600" height="120"></canvas>
+        </div>
+        <div class="results-actions">
+          <button class="btn btn-primary" id="btn-review-wrong" data-i18n="results.reviewWrong">Review Wrong Answers</button>
+          <button class="btn btn-secondary" id="btn-review-all" data-i18n="results.reviewAll">Review All Answers</button>
+          <button class="btn btn-ghost" id="btn-retry-section" data-i18n="results.retry">Retry Section</button>
+          <button class="btn btn-ghost" data-nav="sections" data-i18n="results.otherSection">Other Sections</button>
+          <button class="btn btn-outline" id="btn-export-pdf" data-i18n="results.exportPdf">Export PDF</button>
+          <button class="btn btn-outline" id="btn-export-txt" data-i18n="results.exportTxt">Export TXT</button>
+        </div>
+      </div>
+
+      <!-- REVIEW PAGE -->
+      <div id="page-review" class="page">
+        <div class="page-header">
+          <button class="back-btn" id="review-back-btn">← <span data-i18n="nav.back">Back</span></button>
+          <h2 class="page-title" id="review-title" data-i18n="review.title">Review Answers</h2>
+        </div>
+        <div class="review-filter-bar">
+          <button class="filter-btn active" data-filter="all" data-i18n="review.all">All</button>
+          <button class="filter-btn" data-filter="correct" data-i18n="review.correct">Correct</button>
+          <button class="filter-btn" data-filter="wrong" data-i18n="review.wrong">Wrong</button>
+          <button class="filter-btn" data-filter="bookmarked" data-i18n="review.bookmarked">Bookmarked</button>
+        </div>
+        <div class="review-list" id="review-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div id="page-settings" class="page">
+        <div class="page-header">
+          <button class="back-btn" data-nav="home">← <span data-i18n="nav.back">Back</span></button>
+          <h2 class="page-title" data-i18n="nav.settings">Settings</h2>
+        </div>
+        <div class="settings-container">
+          <div class="settings-section">
+            <h3 class="settings-section-title" data-i18n="settings.appearance">Appearance</h3>
+            <div class="settings-row">
+              <div class="settings-info">
+                <span class="settings-label" data-i18n="settings.theme">Theme</span>
+              </div>
+              <div class="settings-control">
+                <select class="select-input" id="settings-theme">
+                  <option value="dark-purple" data-i18n="settings.themePurple">Dark Purple</option>
+                  <option value="dark-yellow" data-i18n="settings.themeYellow">Dark Yellow</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-info">
+                <span class="settings-label" data-i18n="settings.language">Language</span>
+              </div>
+              <div class="settings-control">
+                <select class="select-input" id="settings-lang">
+                  <option value="en">🇬🇧 English</option>
+                  <option value="ru">🇷🇺 Русский</option>
+                  <option value="uz">🇺🇿 O'zbek</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-info">
+                <span class="settings-label" data-i18n="settings.animations">Animations</span>
+              </div>
+              <div class="settings-control">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settings-animations" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3 class="settings-section-title" data-i18n="settings.test">Test Behavior</h3>
+            <div class="settings-row">
+              <div class="settings-info">
+                <span class="settings-label" data-i18n="settings.shuffleQ">Shuffle Questions</span>
+              </div>
+              <div class="settings-control">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settings-shuffle-q" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-info">
+                <span class="settings-label" data-i18n="settings.shuffleA">Shuffle Answers</span>
+              </div>
+              <div class="settings-control">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settings-shuffle-a" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-info">
+                <span class="settings-label" data-i18n="settings.autoSave">Auto-save Progress</span>
+              </div>
+              <div class="settings-control">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settings-autosave" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-info">
+                <span class="settings-label" data-i18n="settings.sound">Sound Effects</span>
+              </div>
+              <div class="settings-control">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settings-sound" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3 class="settings-section-title" data-i18n="settings.data">Data</h3>
+            <div class="settings-row">
+              <div class="settings-info">
+                <span class="settings-label" data-i18n="settings.clearData">Clear All Data</span>
+                <span class="settings-desc" data-i18n="settings.clearDataDesc">Remove all saved progress and files</span>
+              </div>
+              <div class="settings-control">
+                <button class="btn btn-danger btn-sm" id="btn-clear-data" data-i18n="settings.clear">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOUT PAGE -->
+      <div id="page-about" class="page">
+        <div class="page-header">
+          <button class="back-btn" data-nav="home">← <span data-i18n="nav.back">Back</span></button>
+          <h2 class="page-title" data-i18n="nav.about">About</h2>
+        </div>
+        <div class="about-container">
+          <div class="about-hero">
+            <div class="about-logo">⚡</div>
+            <h2>Testify</h2>
+            <p data-i18n="about.tagline">Intelligent Testing Platform</p>
+            <span class="about-version">v2.0.0</span>
+          </div>
+          <div class="about-features">
+            <div class="about-feature-card">
+              <span class="af-icon">📂</span>
+              <h4 data-i18n="about.f1title">Smart File Parsing</h4>
+              <p data-i18n="about.f1desc">Reads DOCX, PDF, and TXT with automatic formatting repair and UTF-8 support.</p>
+            </div>
+            <div class="about-feature-card">
+              <span class="af-icon">🔀</span>
+              <h4 data-i18n="about.f2title">Unique Every Time</h4>
+              <p data-i18n="about.f2desc">Questions and answers are randomized on each attempt with Fisher-Yates shuffling.</p>
+            </div>
+            <div class="about-feature-card">
+              <span class="af-icon">📊</span>
+              <h4 data-i18n="about.f3title">Detailed Analytics</h4>
+              <p data-i18n="about.f3desc">Track performance per section with charts, ratings, and exportable reports.</p>
+            </div>
+            <div class="about-feature-card">
+              <span class="af-icon">🌐</span>
+              <h4 data-i18n="about.f4title">Multilingual</h4>
+              <p data-i18n="about.f4desc">Interface available in English, Russian, and Uzbek. Questions display as-is.</p>
+            </div>
+          </div>
+          <div class="about-shortcuts">
+            <h3 data-i18n="about.shortcuts">Keyboard Shortcuts</h3>
+            <div class="shortcut-grid">
+              <div class="shortcut-item"><kbd>1–4</kbd><span data-i18n="about.sc1">Select answer</span></div>
+              <div class="shortcut-item"><kbd>→ / N</kbd><span data-i18n="about.sc2">Next question</span></div>
+              <div class="shortcut-item"><kbd>← / P</kbd><span data-i18n="about.sc3">Previous question</span></div>
+              <div class="shortcut-item"><kbd>B</kbd><span data-i18n="about.sc4">Bookmark question</span></div>
+              <div class="shortcut-item"><kbd>F</kbd><span data-i18n="about.sc5">Fullscreen</span></div>
+              <div class="shortcut-item"><kbd>Esc</kbd><span data-i18n="about.sc6">Close panels</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-icon">⏸</div>
+        <h3 data-i18n="quiz.paused">Test Paused</h3>
+        <p data-i18n="quiz.pausedDesc">Your progress is saved. Resume when ready.</p>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btn-resume" data-i18n="quiz.resume">Resume</button>
+          <button class="btn btn-ghost" data-nav="sections" id="btn-quit" data-i18n="quiz.quit">Quit Section</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-icon" id="confirm-icon">⚠️</div>
+        <h3 id="confirm-title"></h3>
+        <p id="confirm-body"></p>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="confirm-yes"></button>
+          <button class="btn btn-ghost" id="confirm-no"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <!-- App Scripts -->
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/validator.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/upload-page.js"></script>
+  <script src="js/validation-page.js"></script>
+  <script src="js/settings-page.js"></script>
+  <script src="js/section-page.js"></script>
+  <script src="js/quiz-page.js"></script>
+  <script src="js/results-page.js"></script>
+  <script src="js/about-page.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
