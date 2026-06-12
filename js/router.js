@@ -98,6 +98,11 @@ window.Router = (function() {
     previousPage = currentPage;
     currentPage = page;
 
+    // Persist last page for refresh restore (skip transient pages)
+    if (['home','upload','validation','config','sections','results','review','settings','about','quiz'].includes(page)) {
+      try { Store.set('lastPage', page); } catch(e) {}
+    }
+
     // Fire page hook
     if (pageHooks[page]) {
       pageHooks[page]();

@@ -107,7 +107,14 @@ window.QuizPage = (function () {
       ...saved,
       bookmarks: new Set(saved.bookmarks || []),
       startTime: Date.now() - (saved.elapsed || 0),
+      paused: false,
+      finished: false,
     };
+    // Restart timer if config had timer enabled
+    const cfg = Store.get('config') || {};
+    if (cfg.timerEnabled && saved.timerSecondsLeft > 0) {
+      startTimer(saved.timerSecondsLeft);
+    }
   }
 
   // ── Save session to store ─────────────────────────────────
@@ -136,6 +143,7 @@ window.QuizPage = (function () {
       currentIdx: state.currentIdx,
       score: state.score,
       elapsed,
+      timerSecondsLeft: state.timerSecondsLeft || 0,
     });
   }
 
@@ -173,20 +181,7 @@ window.QuizPage = (function () {
       bookmarkBtn.addEventListener('click', toggleBookmark);
     }
 
-    // Search
-    const searchInput = document.getElementById('question-search');
-    const searchOverlay = document.getElementById('search-overlay');
-    if (searchInput) {
-      searchInput.addEventListener('input', e => handleSearch(e.target.value));
-      searchInput.addEventListener('blur', () => {
-        setTimeout(() => {
-          if (searchOverlay) searchOverlay.classList.add('hidden');
-        }, 200);
-      });
-      searchInput.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && searchOverlay) searchOverlay.classList.add('hidden');
-      });
-    }
+    // Search UI removed per spec
   }
 
   // ── Render current question ───────────────────────────────
@@ -599,6 +594,9 @@ window.QuizPage = (function () {
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
     switch (e.key) {
+      case 'Enter':
+        goNext();
+        break;
       case 'ArrowRight':
       case 'n':
       case 'N':
@@ -649,6 +647,6 @@ window.QuizPage = (function () {
   }
 
   // ── Expose ────────────────────────────────────────────────
-  return { init, loadSection, handleKey, pause, resume, getState: () => state };
+  return { init, loadSection, handleKey, pause, resume, restoreFromSave, getState: () => state };
 
 })();

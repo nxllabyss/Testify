@@ -1,13 +1,36 @@
 /* ============================================================
    TESTIFY — APP.JS
-   Main orchestrator: init, navigation, theme, lang, shortcuts
+   Orchestrator: init, navigation, theme, lang, shortcuts,
+   loading screen, full page-refresh persistence
    ============================================================ */
 
 (function() {
   'use strict';
 
+  // ── Loading Screen ────────────────────────────────────────
+  function showLoadingScreen() {
+    const ls = document.getElementById('loading-screen');
+    const bar = document.getElementById('loading-bar');
+    if (!ls) return;
+    ls.style.display = 'flex';
+    ls.style.opacity = '1';
+    if (bar) bar.style.animation = 'loadingBarFill 1.2s ease forwards';
+  }
+
+  function hideLoadingScreen() {
+    const ls = document.getElementById('loading-screen');
+    if (!ls) return;
+    const bar = document.getElementById('loading-bar');
+    if (bar) bar.style.width = '100%';
+    setTimeout(() => {
+      ls.style.opacity = '0';
+      setTimeout(() => { ls.style.display = 'none'; }, 400);
+    }, 300);
+  }
+
   // ── Init ──────────────────────────────────────────────────
   function init() {
+    showLoadingScreen();
     applyStoredSettings();
     Router.init();
     UploadPage.init();
@@ -23,16 +46,16 @@
     initKeyboardShortcuts();
     initModals();
     applyTranslations();
-    checkSavedProgress();
+    restoreStateAfterRefresh();
+    hideLoadingScreen();
   }
 
   // ── Apply stored settings on boot ─────────────────────────
   function applyStoredSettings() {
     const s = Store.get('settings');
     document.documentElement.setAttribute('data-theme', s.theme || 'dark-purple');
-    document.documentElement.setAttribute('data-lang', s.lang || 'en');
+    document.documentElement.setAttribute('data-lang',  s.lang  || 'en');
 
-    // Sync header pickers
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.lang === s.lang);
     });
@@ -41,14 +64,40 @@
     });
   }
 
+  // ── Restore complete state after page refresh ─────────────
+  function restoreStateAfterRefresh() {
+    const questions = Store.get('questions');
+    const lastPage  = Store.get('lastPage') || 'home';
+
+    if (questions && questions.length > 0) {
+      document.getElementById('app-header').classList.remove('hidden');
+
+      // Restore live quiz if it was active
+      const liveQuiz = Store.get('quiz');
+      if (liveQuiz && liveQuiz.sectionIndex !== undefined && lastPage === 'quiz') {
+        QuizPage.restoreFromSave(liveQuiz);
+        Router.go('quiz');
+        return;
+      }
+
+      // Restore to last known page (guard protected pages)
+      const safePage = ['home','upload','validation','config','sections','results','review','settings','about'].includes(lastPage)
+        ? lastPage : 'home';
+      if (safePage !== 'home') {
+        Router.go(safePage);
+        return;
+      }
+    }
+
+    // Default: show home
+    Router.go('home');
+  }
+
   // ── Header ────────────────────────────────────────────────
   function initHeader() {
-    // Lang picker
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => setLang(btn.dataset.lang));
     });
-
-    // Theme picker
     document.querySelectorAll('.theme-btn').forEach(btn => {
       btn.addEventListener('click', () => setTheme(btn.dataset.theme));
     });
@@ -59,10 +108,8 @@
     Store.update('settings', { lang });
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
     applyTranslations();
-    // Sync settings page select
     const sel = document.getElementById('settings-lang');
     if (sel) sel.value = lang;
-    // Refresh current page if it has dynamic content
     Router.refresh();
   }
 
@@ -70,7 +117,6 @@
     document.documentElement.setAttribute('data-theme', theme);
     Store.update('settings', { theme });
     document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
-    // Sync settings page select
     const sel = document.getElementById('settings-theme');
     if (sel) sel.value = theme;
   }
@@ -85,7 +131,7 @@
     });
   }
 
-  // ── Fullscreen ─────────────────────────────────────────────
+  // ── Fullscreen ────────────────────────────────────────────
   function initFullscreen() {
     const btn = document.getElementById('fullscreen-btn');
     if (!btn) return;
@@ -106,12 +152,11 @@
     if (btn) btn.textContent = document.fullscreenElement ? '⛶' : '⛶';
   }
 
-  // ── Keyboard Shortcuts ─────────────────────────────────────
+  // ── Keyboard Shortcuts ────────────────────────────────────
   function initKeyboardShortcuts() {
     document.addEventListener('keydown', e => {
       const active = Router.current();
 
-      // Don't fire shortcuts when typing in inputs
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
 
       if (active === 'quiz') {
@@ -119,14 +164,11 @@
         return;
       }
 
-      if (e.key === 'F' || e.key === 'f') {
-        toggleFullscreen();
-      }
+      if (e.key === 'F' || e.key === 'f') toggleFullscreen();
 
       if (e.key === 'Escape') {
-        // Close any open panel/modal
         const modal = document.getElementById('pause-modal');
-        const nav = document.getElementById('question-nav-panel');
+        const nav   = document.getElementById('question-nav-panel');
         if (modal && !modal.classList.contains('hidden')) {
           modal.classList.add('hidden');
         } else if (nav && !nav.classList.contains('hidden')) {
@@ -136,9 +178,8 @@
     });
   }
 
-  // ── Modals ─────────────────────────────────────────────────
+  // ── Modals ────────────────────────────────────────────────
   function initModals() {
-    // Pause modal
     const resumeBtn = document.getElementById('btn-resume');
     if (resumeBtn) {
       resumeBtn.addEventListener('click', () => {
@@ -146,8 +187,6 @@
         QuizPage.resume();
       });
     }
-
-    // Quit from pause modal
     const quitBtn = document.getElementById('btn-quit');
     if (quitBtn) {
       quitBtn.addEventListener('click', () => {
@@ -157,16 +196,7 @@
     }
   }
 
-  // ── Check saved progress ───────────────────────────────────
-  function checkSavedProgress() {
-    const questions = Store.get('questions');
-    if (questions && questions.length > 0) {
-      // File already loaded, show header and allow navigation
-      document.getElementById('app-header').classList.remove('hidden');
-    }
-  }
-
-  // ── Toast ──────────────────────────────────────────────────
+  // ── Toast ─────────────────────────────────────────────────
   window.Toast = {
     show(msg, type = 'info', duration = 3000) {
       const container = document.getElementById('toast-container');
@@ -176,17 +206,17 @@
       const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
       toast.innerHTML = `<span>${icons[type] || ''}</span><span>${msg}</span>`;
       container.appendChild(toast);
-      setTimeout(() => toast.remove(), duration + 300);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, duration + 300);
     }
   };
 
-  // ── Confirm Modal ──────────────────────────────────────────
+  // ── Confirm Modal ─────────────────────────────────────────
   window.Confirm = {
     show({ icon = '⚠️', title, body, yesLabel, noLabel, onYes, onNo } = {}) {
-      const modal = document.getElementById('confirm-modal');
-      document.getElementById('confirm-icon').textContent = icon;
+      const modal  = document.getElementById('confirm-modal');
+      document.getElementById('confirm-icon').textContent  = icon;
       document.getElementById('confirm-title').textContent = title || '';
-      document.getElementById('confirm-body').textContent = body || '';
+      document.getElementById('confirm-body').textContent  = body  || '';
 
       const yesBtn = document.getElementById('confirm-yes');
       const noBtn  = document.getElementById('confirm-no');
@@ -194,18 +224,20 @@
       noBtn.textContent  = noLabel  || window.t('confirm.no');
 
       modal.classList.remove('hidden');
-
       const close = () => modal.classList.add('hidden');
 
-      const yesCb = () => { close(); if (onYes) onYes(); yesBtn.removeEventListener('click', yesCb); noBtn.removeEventListener('click', noCb); };
-      const noCb  = () => { close(); if (onNo)  onNo();  yesBtn.removeEventListener('click', yesCb); noBtn.removeEventListener('click', noCb); };
-
+      const yesCb = () => { close(); if (onYes) onYes(); cleanup(); };
+      const noCb  = () => { close(); if (onNo)  onNo();  cleanup(); };
+      const cleanup = () => {
+        yesBtn.removeEventListener('click', yesCb);
+        noBtn.removeEventListener('click',  noCb);
+      };
       yesBtn.addEventListener('click', yesCb);
-      noBtn.addEventListener('click', noCb);
+      noBtn.addEventListener('click',  noCb);
     }
   };
 
-  // ── Fisher-Yates shuffle (shared utility) ─────────────────
+  // ── Fisher-Yates shuffle ──────────────────────────────────
   window.shuffle = function(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -215,9 +247,9 @@
     return a;
   };
 
-  // ── Expose setLang/setTheme globally ──────────────────────
-  window.App = { setLang, setTheme, init };
+  // ── Expose globals ────────────────────────────────────────
+  window.App = { setLang, setTheme, init, showLoadingScreen, hideLoadingScreen };
 
-  // ── Boot ──────────────────────────────────────────────────
+  // ── Boot ─────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', init);
 })();

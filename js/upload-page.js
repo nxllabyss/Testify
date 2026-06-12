@@ -97,6 +97,7 @@ window.UploadPage = (function() {
     const progWrap = document.getElementById('upload-progress-wrap');
     zone.classList.add('hidden');
     progWrap.classList.remove('hidden');
+    if (window.App && window.App.showLoadingScreen) window.App.showLoadingScreen();
 
     try {
       const questions = await Parser.parseFile(file, (stageId, status) => {
@@ -116,6 +117,7 @@ window.UploadPage = (function() {
       // Show header now that we have questions
       document.getElementById('app-header').classList.remove('hidden');
 
+      if (window.App && window.App.hideLoadingScreen) window.App.hideLoadingScreen();
       Toast.show(window.t('toast.fileLoaded'), 'success');
 
       // Small delay so user sees all stages complete
@@ -128,6 +130,7 @@ window.UploadPage = (function() {
       Router.go('validation');
 
     } catch(err) {
+      if (window.App && window.App.hideLoadingScreen) window.App.hideLoadingScreen();
       setStage('read', 'error');
       Toast.show(err.message || window.t('toast.parseError'), 'error');
       console.error('Parse error:', err);

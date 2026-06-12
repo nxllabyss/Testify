@@ -1,41 +1,33 @@
 /* ============================================================
    TESTIFY — STORE (Central State Management)
+   Full persistence: questions, sessions, quiz state, settings
    ============================================================ */
 
 window.Store = (function() {
-  const STORAGE_KEY = 'testify_state';
+  const STORAGE_KEY     = 'testify_state';
+  const QUIZ_STATE_KEY  = 'testify_quiz_live';
 
   const defaultState = {
-    // Parsed questions (raw, from file)
-    questions: [],
-    fileName: '',
-
-    // Test config
+    questions:  [],
+    fileName:   '',
     config: {
-      numSections: 1,
+      numSections:      1,
       shuffleQuestions: true,
-      shuffleAnswers: true,
-      timerEnabled: false,
-      timerMinutes: 30,
+      shuffleAnswers:   true,
+      timerEnabled:     false,
+      timerMinutes:     30,
     },
-
-    // Sections (arrays of question indices)
-    sections: [],
-
-    // Per-section session data
-    sessions: {}, // key: sectionIndex → { answers, bookmarks, startTime, endTime, score }
-
-    // Settings
+    sections:   [],
+    sessions:   {},
     settings: {
-      theme: 'dark-purple',
-      lang: 'en',
-      animations: true,
-      autoSave: true,
-      sound: true,
+      theme:            'dark-purple',
+      lang:             'en',
+      animations:       true,
+      autoSave:         true,
+      sound:            true,
     },
-
-    // Active quiz state (not persisted across reloads)
-    quiz: null,
+    quiz:       null,   // live quiz state — persisted separately
+    lastPage:   'home', // restore page on refresh
   };
 
   let state = loadState();
@@ -45,25 +37,39 @@ window.Store = (function() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        // Merge with defaults to handle new keys
-        return {
+        const merged = {
           ...defaultState,
           ...parsed,
           settings: { ...defaultState.settings, ...(parsed.settings || {}) },
-          config:   { ...defaultState.config,   ...(parsed.config || {}) },
-          quiz: null, // never restore live quiz state
+          config:   { ...defaultState.config,   ...(parsed.config   || {}) },
+          quiz:     null,
         };
+        // Restore live quiz state from separate key
+        try {
+          const liveQuiz = localStorage.getItem(QUIZ_STATE_KEY);
+          if (liveQuiz) merged.quiz = JSON.parse(liveQuiz);
+        } catch(e) { /* ignore */ }
+        return merged;
       }
     } catch(e) { /* ignore */ }
     return JSON.parse(JSON.stringify(defaultState));
   }
 
   function persist() {
-    if (!state.settings.autoSave) return;
     try {
       const toSave = { ...state, quiz: null };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-    } catch(e) { console.warn('Store: failed to persist', e); }
+    } catch(e) { console.warn('Store: persist failed', e); }
+  }
+
+  function persistQuiz(quizState) {
+    try {
+      if (quizState) {
+        localStorage.setItem(QUIZ_STATE_KEY, JSON.stringify(quizState));
+      } else {
+        localStorage.removeItem(QUIZ_STATE_KEY);
+      }
+    } catch(e) { /* ignore */ }
   }
 
   function get(key) {
@@ -73,7 +79,11 @@ window.Store = (function() {
 
   function set(key, value) {
     state[key] = value;
-    persist();
+    if (key === 'quiz') {
+      persistQuiz(value);
+    } else {
+      persist();
+    }
     notifySubscribers(key);
   }
 
@@ -86,10 +96,10 @@ window.Store = (function() {
   function reset() {
     state = JSON.parse(JSON.stringify(defaultState));
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(QUIZ_STATE_KEY);
     notifySubscribers('*');
   }
 
-  // Subscribers
   const subscribers = {};
 
   function subscribe(key, fn) {
@@ -103,5 +113,5 @@ window.Store = (function() {
     (subscribers['*'] || []).forEach(fn => fn(state));
   }
 
-  return { get, set, update, reset, subscribe, persist };
+  return { get, set, update, reset, subscribe, persist, persistQuiz };
 })();
